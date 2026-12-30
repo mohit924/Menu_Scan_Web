@@ -43,9 +43,27 @@ class _EditCategoryPageState extends State<EditCategoryPage> {
     }
 
     try {
-      await _firestore.collection('AddCategory').doc(widget.categoryId).update({
-        'categoryName': newName,
-      });
+      final catRef = _firestore.collection('AddCategory').doc(widget.categoryId);
+      final catSnap = await catRef.get();
+      final categoryNumericId = catSnap.data()?['categoryID'];
+
+      await catRef.update({'categoryName': newName});
+
+      // Keep categoryName in sync on all items belonging to this hotel & category
+      if (categoryNumericId != null) {
+        final itemsSnap = await _firestore
+            .collection('AddItem')
+            .where('hotelID', isEqualTo: widget.hotelID)
+            .where('categoryID', isEqualTo: categoryNumericId)
+            .get();
+
+        final batch = _firestore.batch();
+        for (final doc in itemsSnap.docs) {
+          batch.update(doc.reference, {'categoryName': newName});
+        }
+        await batch.commit();
+      }
+
       AppSnackBar.show(
         context,
         message: "Category updated successfully!",

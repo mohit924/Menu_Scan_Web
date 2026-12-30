@@ -94,9 +94,25 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
 
     setState(() => _isLoading = true); // show loader
     try {
+      final newPhone = _mobileController.text.trim();
+      final existingPhone = await _firestore
+          .collection('AdminSignUp')
+          .where('phone', isEqualTo: newPhone)
+          .get();
+
+      final duplicate = existingPhone.docs.any((d) => d.id != docId);
+      if (duplicate) {
+        AppSnackBar.show(
+          context,
+          message: "Mobile number already registered to another account!",
+          type: SnackType.error,
+        );
+        return;
+      }
+
       await _firestore.collection('AdminSignUp').doc(docId).update({
         'hotelName': _hotelNameController.text.trim(),
-        'phone': _mobileController.text.trim(),
+        'phone': newPhone,
         'password': _passwordController.text.trim(),
       });
 

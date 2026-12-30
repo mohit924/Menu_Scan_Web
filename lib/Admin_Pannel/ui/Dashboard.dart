@@ -19,12 +19,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   List<Map<String, dynamic>> categories = [];
   String _searchQuery = '';
   String? hotelID;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _loadHotelID();
-    fetchCategoriesAndItems();
   }
 
   Future<void> _loadHotelID() async {
@@ -52,6 +52,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   Future<void> fetchCategoriesAndItems() async {
     try {
       if (hotelID == null) return;
+      if (mounted) setState(() => _isLoading = true);
 
       // Fetch categories only for the logged-in hotel
       final categorySnapshot = await _firestore
@@ -93,10 +94,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         });
       }
 
-      setState(() {
-        categories = tempCategories;
-      });
+      if (mounted) {
+        setState(() {
+          categories = tempCategories;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
       AppSnackBar.show(context, message: "Error: $e", type: SnackType.error);
     }
   }
@@ -154,18 +159,24 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ),
           const SizedBox(height: 16),
           Expanded(
-            child: filteredCategories.isEmpty
-                ? Center(
-                    child: Text(
-                      "No categories found. Please add a category.",
-                      style: TextStyle(
-                        color: AppColors.LightGreyColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+            child: _isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.OrangeColor,
                     ),
                   )
-                : SingleChildScrollView(
+                : filteredCategories.isEmpty
+                    ? Center(
+                        child: Text(
+                          "No categories found. Please add a category.",
+                          style: TextStyle(
+                            color: AppColors.LightGreyColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: filteredCategories.map((category) {

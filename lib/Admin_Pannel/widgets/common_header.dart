@@ -87,21 +87,24 @@ class _CommonHeaderState extends State<CommonHeader> {
                   helpVideoUrl: helpVideoUrl,
                 ),
               if (isDesktop) const Spacer(),
-              Expanded(
-                child: Padding(
-                  padding: isDesktop
-                      ? const EdgeInsets.symmetric(horizontal: 12)
-                      : EdgeInsets.zero,
-                  child: SearchField(
-                    controller: _controller,
-                    onChanged: widget.onSearchChanged,
-                    onClose: () {
-                      _controller.clear();
-                      widget.onSearchChanged?.call("");
-                    },
+              if (widget.showSearchBar)
+                Expanded(
+                  child: Padding(
+                    padding: isDesktop
+                        ? const EdgeInsets.symmetric(horizontal: 12)
+                        : EdgeInsets.zero,
+                    child: SearchField(
+                      controller: _controller,
+                      onChanged: widget.onSearchChanged,
+                      onClose: () {
+                        _controller.clear();
+                        widget.onSearchChanged?.call("");
+                      },
+                    ),
                   ),
-                ),
-              ),
+                )
+              else if (!isDesktop)
+                const Spacer(),
               const SizedBox(width: 16),
               const ProfileAvatar(),
               const SizedBox(width: 12),

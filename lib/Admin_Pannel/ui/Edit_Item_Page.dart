@@ -8,6 +8,7 @@ import 'package:menu_scan_web/Admin_Pannel/widgets/common_header.dart';
 import 'package:menu_scan_web/Custom/App_colors.dart';
 import 'package:menu_scan_web/Custom/app_loader.dart';
 import 'package:menu_scan_web/Custom/app_snackbar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class EditItemPage extends StatefulWidget {
   final String itemDocId;
@@ -90,17 +91,33 @@ class _EditItemPageState extends State<EditItemPage> {
   }
 
   Future<void> fetchCategories() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hotelID = prefs.getString('hotelID');
+    if (hotelID == null || hotelID.isEmpty) return;
+
     final snapshot = await _firestore
         .collection('AddCategory')
-        .orderBy('categoryID')
+        .where('hotelID', isEqualTo: hotelID)
         .get();
+
+    final fetched = snapshot.docs.map((doc) {
+      return {
+        'categoryID': doc['categoryID'],
+        'categoryName': doc['categoryName'],
+      };
+    }).toList();
+
+    fetched.sort(
+      (a, b) => (a['categoryID'] as int).compareTo(b['categoryID'] as int),
+    );
+
+    if (!mounted) return;
     setState(() {
-      categories = snapshot.docs.map((doc) {
-        return {
-          'categoryID': doc['categoryID'],
-          'categoryName': doc['categoryName'],
-        };
-      }).toList();
+      categories = fetched;
+      if (!categories.any((c) => c['categoryID'] == selectedCategoryID)) {
+        selectedCategoryID = null;
+        selectedCategoryName = null;
+      }
     });
   }
 
@@ -201,29 +218,65 @@ class _EditItemPageState extends State<EditItemPage> {
                           const SizedBox(height: 24),
                           // CATEGORY DROPDOWN
                           DropdownButtonFormField<int>(
-                            dropdownColor: AppColors.secondaryBackground,
-                            value: selectedCategoryID,
+                            isExpanded: true,
+                            menuMaxHeight: 300,
+                            borderRadius: BorderRadius.circular(12),
+                            dropdownColor: AppColors.primaryBackground,
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: AppColors.OrangeColor,
+                              size: 26,
+                            ),
+                            value: categories.any(
+                                    (c) => c['categoryID'] == selectedCategoryID)
+                                ? selectedCategoryID
+                                : null,
+                            hint: Text(
+                              categories.isEmpty
+                                  ? "Loading categories..."
+                                  : "Choose a category",
+                              style: const TextStyle(
+                                color: AppColors.LightGreyColor,
+                              ),
+                            ),
                             decoration: _inputDecoration("Select Category"),
                             items: categories.map((cat) {
                               return DropdownMenuItem<int>(
                                 value: cat['categoryID'],
-                                child: Text(
-                                  cat['categoryName'],
-                                  style: const TextStyle(
-                                    color: AppColors.whiteColor,
-                                  ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.restaurant_menu_rounded,
+                                      size: 18,
+                                      color: AppColors.OrangeColor,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        cat['categoryName'],
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               );
                             }).toList(),
-                            onChanged: (val) {
-                              final selected = categories.firstWhere(
-                                (c) => c['categoryID'] == val,
-                              );
-                              setState(() {
-                                selectedCategoryID = val;
-                                selectedCategoryName = selected['categoryName'];
-                              });
-                            },
+                            onChanged: categories.isEmpty
+                                ? null
+                                : (val) {
+                                    final selected = categories.firstWhere(
+                                      (c) => c['categoryID'] == val,
+                                    );
+                                    setState(() {
+                                      selectedCategoryID = val;
+                                      selectedCategoryName =
+                                          selected['categoryName'];
+                                    });
+                                  },
                           ),
                           const SizedBox(height: 16),
                           _inputField(_nameController, "Item Name"),

@@ -83,7 +83,11 @@ class _ItemListPageState extends State<ItemListPage> {
           const SizedBox(height: 16),
 
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
+            child: hotelID == null
+                ? const Center(
+                    child: AppLoaderWidget(message: "Loading Item..."),
+                  )
+                : StreamBuilder<QuerySnapshot>(
               stream: _itemsStream(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
@@ -157,6 +161,10 @@ class _ItemListPageState extends State<ItemListPage> {
                               ),
 
                               PopupMenuButton(
+                                color: AppColors.primaryBackground,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 icon: const Icon(
                                   Icons.more_horiz,
                                   color: AppColors.OrangeColor,
@@ -171,7 +179,12 @@ class _ItemListPageState extends State<ItemListPage> {
                                           color: AppColors.OrangeColor,
                                         ),
                                         SizedBox(width: 8),
-                                        Text('Edit'),
+                                        Text(
+                                          'Edit',
+                                          style: TextStyle(
+                                            color: AppColors.whiteColor,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -184,7 +197,12 @@ class _ItemListPageState extends State<ItemListPage> {
                                           color: Colors.redAccent,
                                         ),
                                         SizedBox(width: 8),
-                                        Text('Delete'),
+                                        Text(
+                                          'Delete',
+                                          style: TextStyle(
+                                            color: AppColors.whiteColor,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -207,6 +225,52 @@ class _ItemListPageState extends State<ItemListPage> {
                                       ),
                                     );
                                   } else if (value == 'delete') {
+                                    final confirmed = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        backgroundColor:
+                                            AppColors.secondaryBackground,
+                                        title: const Text(
+                                          "Delete Item?",
+                                          style: TextStyle(
+                                            color: AppColors.whiteColor,
+                                          ),
+                                        ),
+                                        content: Text(
+                                          "Delete '${data['itemName']}'? This cannot be undone.",
+                                          style: const TextStyle(
+                                            color: AppColors.LightGreyColor,
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, false),
+                                            child: const Text(
+                                              "Cancel",
+                                              style: TextStyle(
+                                                color: AppColors.LightGreyColor,
+                                              ),
+                                            ),
+                                          ),
+                                          ElevatedButton(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.redAccent,
+                                            ),
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, true),
+                                            child: const Text(
+                                              "Delete",
+                                              style: TextStyle(
+                                                color: AppColors.whiteColor,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirmed != true) return;
+
                                     final imageFileId =
                                         data['imageFileId']?.toString();
 

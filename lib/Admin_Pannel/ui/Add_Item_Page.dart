@@ -227,29 +227,65 @@ class _AddItemPageState extends State<AddItemPage> {
 
                           // Category Dropdown
                           DropdownButtonFormField<int>(
-                            dropdownColor: AppColors.secondaryBackground,
-                            value: selectedCategoryID,
+                            isExpanded: true,
+                            menuMaxHeight: 300,
+                            borderRadius: BorderRadius.circular(12),
+                            dropdownColor: AppColors.primaryBackground,
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: AppColors.OrangeColor,
+                              size: 26,
+                            ),
+                            value: categories.any(
+                                    (c) => c['categoryID'] == selectedCategoryID)
+                                ? selectedCategoryID
+                                : null,
+                            hint: Text(
+                              categories.isEmpty
+                                  ? "No categories — add one first"
+                                  : "Choose a category",
+                              style: const TextStyle(
+                                color: AppColors.LightGreyColor,
+                              ),
+                            ),
                             decoration: _inputDecoration("Select Category"),
                             items: categories.map((cat) {
                               return DropdownMenuItem<int>(
                                 value: cat['categoryID'],
-                                child: Text(
-                                  cat['categoryName'],
-                                  style: const TextStyle(
-                                    color: AppColors.whiteColor,
-                                  ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.restaurant_menu_rounded,
+                                      size: 18,
+                                      color: AppColors.OrangeColor,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        cat['categoryName'],
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               );
                             }).toList(),
-                            onChanged: (val) {
-                              final selected = categories.firstWhere(
-                                (c) => c['categoryID'] == val,
-                              );
-                              setState(() {
-                                selectedCategoryID = val;
-                                selectedCategoryName = selected['categoryName'];
-                              });
-                            },
+                            onChanged: categories.isEmpty
+                                ? null
+                                : (val) {
+                                    final selected = categories.firstWhere(
+                                      (c) => c['categoryID'] == val,
+                                    );
+                                    setState(() {
+                                      selectedCategoryID = val;
+                                      selectedCategoryName =
+                                          selected['categoryName'];
+                                    });
+                                  },
                           ),
 
                           const SizedBox(height: 16),

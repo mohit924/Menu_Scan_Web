@@ -76,7 +76,11 @@ class _CategoryListPageState extends State<CategoryListPage> {
             },
           ),
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
+            child: hotelID == null
+                ? const Center(
+                    child: AppLoaderWidget(message: "Fetching Categories..."),
+                  )
+                : StreamBuilder<QuerySnapshot>(
               stream: _firestore
                   .collection('AddCategory')
                   .where('hotelID', isEqualTo: hotelID)
@@ -151,6 +155,10 @@ class _CategoryListPageState extends State<CategoryListPage> {
                                 ),
                               ),
                               PopupMenuButton(
+                                color: AppColors.primaryBackground,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 icon: const Icon(
                                   Icons.more_horiz,
                                   color: AppColors.OrangeColor,
@@ -165,7 +173,12 @@ class _CategoryListPageState extends State<CategoryListPage> {
                                           color: AppColors.OrangeColor,
                                         ),
                                         SizedBox(width: 8),
-                                        Text('Edit'),
+                                        Text(
+                                          'Edit',
+                                          style: TextStyle(
+                                            color: AppColors.whiteColor,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -178,7 +191,12 @@ class _CategoryListPageState extends State<CategoryListPage> {
                                           color: Colors.redAccent,
                                         ),
                                         SizedBox(width: 8),
-                                        Text('Delete'),
+                                        Text(
+                                          'Delete',
+                                          style: TextStyle(
+                                            color: AppColors.whiteColor,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
