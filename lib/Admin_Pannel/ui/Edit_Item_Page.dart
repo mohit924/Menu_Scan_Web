@@ -135,6 +135,31 @@ class _EditItemPageState extends State<EditItemPage> {
 
     setState(() => _isLoading = true);
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final hotelID = prefs.getString('hotelID');
+      final itemName = _nameController.text.trim();
+
+      if (hotelID != null && hotelID.isNotEmpty) {
+        final existingItems = await _firestore
+            .collection('AddItem')
+            .where('hotelID', isEqualTo: hotelID)
+            .get();
+        final isDuplicate = existingItems.docs.any(
+          (d) =>
+              d.id != widget.itemDocId &&
+              d['itemName'].toString().trim().toLowerCase() ==
+                  itemName.toLowerCase(),
+        );
+        if (isDuplicate) {
+          AppSnackBar.show(
+            context,
+            message: "Item '$itemName' already exists!",
+            type: SnackType.error,
+          );
+          return;
+        }
+      }
+
       String? imagePath = widget.image;
       String? imageFileId;
 

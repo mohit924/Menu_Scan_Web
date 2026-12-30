@@ -43,6 +43,25 @@ class _EditCategoryPageState extends State<EditCategoryPage> {
     }
 
     try {
+      final existingCats = await _firestore
+          .collection('AddCategory')
+          .where('hotelID', isEqualTo: widget.hotelID)
+          .get();
+      final isDuplicate = existingCats.docs.any(
+        (d) =>
+            d.id != widget.categoryId &&
+            d['categoryName'].toString().trim().toLowerCase() ==
+                newName.toLowerCase(),
+      );
+      if (isDuplicate) {
+        AppSnackBar.show(
+          context,
+          message: "Category '$newName' already exists!",
+          type: SnackType.error,
+        );
+        return;
+      }
+
       final catRef = _firestore.collection('AddCategory').doc(widget.categoryId);
       final catSnap = await catRef.get();
       final categoryNumericId = catSnap.data()?['categoryID'];

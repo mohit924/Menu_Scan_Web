@@ -137,6 +137,25 @@ class _AddItemPageState extends State<AddItemPage> {
     ); // allow UI to update
 
     try {
+      final itemName = _nameController.text.trim();
+      final existingItems = await _firestore
+          .collection('AddItem')
+          .where('hotelID', isEqualTo: hotelID)
+          .get();
+      final isDuplicate = existingItems.docs.any(
+        (d) =>
+            d['itemName'].toString().trim().toLowerCase() ==
+            itemName.toLowerCase(),
+      );
+      if (isDuplicate) {
+        AppSnackBar.show(
+          context,
+          message: "Item '$itemName' already exists!",
+          type: SnackType.error,
+        );
+        return;
+      }
+
       // Generate new item ID
       int newItemID = 1;
       await _firestore.runTransaction((transaction) async {
