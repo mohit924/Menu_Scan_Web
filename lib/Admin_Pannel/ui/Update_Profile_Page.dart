@@ -19,6 +19,7 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
   final TextEditingController _hotelNameController = TextEditingController();
   final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _recoveryPinController = TextEditingController();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   String? hotelID;
@@ -67,6 +68,8 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
       _hotelNameController.text = doc['hotelName'];
       _mobileController.text = doc['phone'];
       _passwordController.text = doc['password'];
+      _recoveryPinController.text =
+          (doc.data() as Map<String, dynamic>)['recoveryPin']?.toString() ?? '';
 
       setState(() {});
     } else {
@@ -110,10 +113,21 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
         return;
       }
 
+      final recoveryPin = _recoveryPinController.text.trim();
+      if (recoveryPin.isNotEmpty && recoveryPin.length != 4) {
+        AppSnackBar.show(
+          context,
+          message: "Recovery PIN must be 4 digits",
+          type: SnackType.error,
+        );
+        return;
+      }
+
       await _firestore.collection('AdminSignUp').doc(docId).update({
         'hotelName': _hotelNameController.text.trim(),
         'phone': newPhone,
         'password': _passwordController.text.trim(),
+        if (recoveryPin.isNotEmpty) 'recoveryPin': recoveryPin,
       });
 
       AppSnackBar.show(
@@ -190,6 +204,12 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
                           ),
                           const SizedBox(height: 16),
                           _passwordField(_passwordController, "Password"),
+                          const SizedBox(height: 16),
+                          _inputField(
+                            _recoveryPinController,
+                            "4-Digit Recovery PIN",
+                            keyboardType: TextInputType.number,
+                          ),
                           const SizedBox(height: 24),
                           SizedBox(
                             width: double.infinity,

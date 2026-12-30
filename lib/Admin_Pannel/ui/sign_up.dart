@@ -18,6 +18,7 @@ class _SignUpPageState extends State<SignUpPage> {
   final TextEditingController _hotelNameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _recoveryPinController = TextEditingController();
   bool _obscurePassword = true;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   bool _isLoading = false; // loader flag
@@ -53,12 +54,16 @@ class _SignUpPageState extends State<SignUpPage> {
     final hotelName = _hotelNameController.text.trim();
     final phone = _phoneController.text.trim();
     final password = _passwordController.text.trim();
+    final recoveryPin = _recoveryPinController.text.trim();
     final createdAt = DateTime.now();
 
-    if (hotelName.isEmpty || phone.isEmpty || password.isEmpty) {
+    if (hotelName.isEmpty ||
+        phone.isEmpty ||
+        password.isEmpty ||
+        recoveryPin.length != 4) {
       AppSnackBar.show(
         context,
-        message: "Please fill all fields",
+        message: "Fill all fields and enter a 4-digit Recovery PIN",
         type: SnackType.error,
       );
       return;
@@ -88,6 +93,7 @@ class _SignUpPageState extends State<SignUpPage> {
         'hotelName': hotelName,
         'phone': phone,
         'password': password,
+        'recoveryPin': recoveryPin,
         'hotelID': hotelID,
         'date': createdAt,
       });
@@ -101,6 +107,7 @@ class _SignUpPageState extends State<SignUpPage> {
       _hotelNameController.clear();
       _phoneController.clear();
       _passwordController.clear();
+      _recoveryPinController.clear();
 
       Navigator.pushReplacement(
         context,
@@ -141,6 +148,29 @@ class _SignUpPageState extends State<SignUpPage> {
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primaryBackground,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _recoveryPinController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: "4-Digit Recovery PIN (for Forgot Password)",
+                        labelStyle: const TextStyle(
+                          color: AppColors.LightGreyColor,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.OrangeColor,
+                          ),
+                        ),
+                        counterText: '',
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -215,6 +245,29 @@ class _SignUpPageState extends State<SignUpPage> {
                             () => _obscurePassword = !_obscurePassword,
                           ),
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _recoveryPinController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: "4-Digit Recovery PIN (for Forgot Password)",
+                        labelStyle: const TextStyle(
+                          color: AppColors.LightGreyColor,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.OrangeColor,
+                          ),
+                        ),
+                        counterText: '',
                       ),
                     ),
                     const SizedBox(height: 24),
