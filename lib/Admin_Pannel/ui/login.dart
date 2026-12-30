@@ -111,7 +111,8 @@ class _LoginPageState extends State<LoginPage> {
                       decoration: InputDecoration(
                         labelText: "Mobile Number",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -131,7 +132,8 @@ class _LoginPageState extends State<LoginPage> {
                       decoration: InputDecoration(
                         labelText: "Password",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -147,7 +149,7 @@ class _LoginPageState extends State<LoginPage> {
                             _obscurePassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: AppColors.LightGreyColor,
+                            color: const Color(0xFF616161),
                           ),
                           onPressed: () => setState(
                             () => _obscurePassword = !_obscurePassword,
@@ -169,7 +171,10 @@ class _LoginPageState extends State<LoginPage> {
                         },
                         child: const Text(
                           "Forgot Password?",
-                          style: TextStyle(color: AppColors.OrangeColor),
+                          style: TextStyle(
+                            color: Color(0xFFD97706),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -203,9 +208,24 @@ class _LoginPageState extends State<LoginPage> {
                           MaterialPageRoute(builder: (_) => const SignUpPage()),
                         );
                       },
-                      child: const Text(
-                        "Don't have an account? Sign Up",
-                        style: TextStyle(color: AppColors.OrangeColor),
+                      child: RichText(
+                        text: const TextSpan(
+                          text: "Don't have an account? ",
+                          style: TextStyle(
+                            color: Color(0xFF424242),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: "Sign Up",
+                              style: TextStyle(
+                                color: Color(0xFFD97706),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

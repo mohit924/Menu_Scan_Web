@@ -159,7 +159,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       decoration: InputDecoration(
                         labelText: "4-Digit Recovery PIN (for Forgot Password)",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -179,7 +180,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       decoration: InputDecoration(
                         labelText: "Hotel Name",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -201,7 +203,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       decoration: InputDecoration(
                         labelText: "Phone Number",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -223,7 +226,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       decoration: InputDecoration(
                         labelText: "Password",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -239,7 +243,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             _obscurePassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: AppColors.LightGreyColor,
+                            color: const Color(0xFF616161),
                           ),
                           onPressed: () => setState(
                             () => _obscurePassword = !_obscurePassword,
@@ -256,7 +260,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       decoration: InputDecoration(
                         labelText: "4-Digit Recovery PIN (for Forgot Password)",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -297,7 +302,10 @@ class _SignUpPageState extends State<SignUpPage> {
                       onPressed: () => Navigator.pop(context),
                       child: const Text(
                         "Already have an account? Login",
-                        style: TextStyle(color: AppColors.OrangeColor),
+                        style: TextStyle(
+                          color: Color(0xFFD97706),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

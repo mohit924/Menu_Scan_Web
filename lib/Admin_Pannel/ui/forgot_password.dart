@@ -126,7 +126,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       decoration: InputDecoration(
                         labelText: "Phone Number",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -149,7 +150,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       decoration: InputDecoration(
                         labelText: "4-Digit Recovery PIN",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -192,7 +194,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       },
                       child: const Text(
                         "Back to Login",
-                        style: TextStyle(color: AppColors.OrangeColor),
+                        style: TextStyle(
+                          color: Color(0xFFD97706),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

@@ -131,7 +131,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       decoration: InputDecoration(
                         labelText: "New Password",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -147,7 +148,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                             _obscureNewPassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: AppColors.LightGreyColor,
+                            color: const Color(0xFF616161),
                           ),
                           onPressed: () {
                             setState(() {
@@ -165,7 +166,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       decoration: InputDecoration(
                         labelText: "Confirm Password",
                         labelStyle: const TextStyle(
-                          color: AppColors.LightGreyColor,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w500,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -181,7 +183,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                             _obscureConfirmPassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: AppColors.LightGreyColor,
+                            color: const Color(0xFF616161),
                           ),
                           onPressed: () {
                             setState(() {
@@ -225,7 +227,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       },
                       child: const Text(
                         "Back to Login",
-                        style: TextStyle(color: AppColors.OrangeColor),
+                        style: TextStyle(
+                          color: Color(0xFFD97706),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
