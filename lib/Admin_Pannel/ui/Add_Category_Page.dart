@@ -68,6 +68,24 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
     setState(() => _isLoading = true); // ✅ start loader
 
     try {
+      final existingCats = await _firestore
+          .collection('AddCategory')
+          .where('hotelID', isEqualTo: hotelID)
+          .get();
+      final isDuplicate = existingCats.docs.any(
+        (d) =>
+            d['categoryName'].toString().trim().toLowerCase() ==
+            categoryName.toLowerCase(),
+      );
+      if (isDuplicate) {
+        AppSnackBar.show(
+          context,
+          message: "Category '$categoryName' already exists!",
+          type: SnackType.error,
+        );
+        return;
+      }
+
       await _firestore.runTransaction((transaction) async {
         final counterDoc = _firestore
             .collection('CategoryCounters')

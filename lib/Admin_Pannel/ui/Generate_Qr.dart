@@ -192,7 +192,11 @@ class _GenerateQrState extends State<GenerateQr> {
                 showSearchBar: false,
               ),
               Expanded(
-                child: StreamBuilder<QuerySnapshot>(
+                child: hotelID == null
+                    ? const Center(
+                        child: AppLoaderWidget(message: "Loading QR..."),
+                      )
+                    : StreamBuilder<QuerySnapshot>(
                   stream: qrCollection
                       .where('hotelID', isEqualTo: hotelID)
                       .snapshots(),
@@ -284,19 +288,8 @@ class _GenerateQrState extends State<GenerateQr> {
                                         const SizedBox(height: 8),
                                         Row(
                                           children: [
-                                            // IconButton(
-                                            //   icon: const Icon(
-                                            //     Icons.share,
-                                            //     color: AppColors.OrangeColor,
-                                            //   ),
-                                            //   onPressed: () =>
-                                            //       downloadOrShareQrPdf(
-                                            //         tableId: tableId,
-                                            //         qrUrl: url,
-                                            //         share: true,
-                                            //       ),
-                                            // ),
                                             IconButton(
+                                              tooltip: 'Download PDF',
                                               icon: const Icon(
                                                 Icons.download,
                                                 color: AppColors.OrangeColor,
@@ -307,6 +300,73 @@ class _GenerateQrState extends State<GenerateQr> {
                                                     qrUrl: url,
                                                     share: false,
                                                   ),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'Delete QR',
+                                              icon: const Icon(
+                                                Icons.delete_outline,
+                                                color: Colors.redAccent,
+                                              ),
+                                              onPressed: () async {
+                                                final confirm =
+                                                    await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (ctx) => AlertDialog(
+                                                    backgroundColor: AppColors
+                                                        .secondaryBackground,
+                                                    title: const Text(
+                                                      'Delete QR?',
+                                                      style: TextStyle(
+                                                        color: AppColors
+                                                            .whiteColor,
+                                                      ),
+                                                    ),
+                                                    content: Text(
+                                                      'Delete QR for Table $tableId?',
+                                                      style: const TextStyle(
+                                                        color: AppColors
+                                                            .LightGreyColor,
+                                                      ),
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                                ctx, false),
+                                                        child: const Text(
+                                                          'Cancel',
+                                                          style: TextStyle(
+                                                            color: AppColors
+                                                                .LightGreyColor,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      ElevatedButton(
+                                                        style: ElevatedButton
+                                                            .styleFrom(
+                                                          backgroundColor:
+                                                              Colors.redAccent,
+                                                        ),
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                                ctx, true),
+                                                        child: const Text(
+                                                          'Delete',
+                                                          style: TextStyle(
+                                                            color: AppColors
+                                                                .whiteColor,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                                if (confirm == true) {
+                                                  await qrCollection
+                                                      .doc(doc.id)
+                                                      .delete();
+                                                }
+                                              },
                                             ),
                                           ],
                                         ),

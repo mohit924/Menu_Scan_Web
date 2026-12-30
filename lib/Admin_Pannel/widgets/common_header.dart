@@ -160,8 +160,11 @@ class HeaderMenuButtons extends StatelessWidget {
           if (await canLaunchUrl(uri)) {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
           }
-        } else if (page != null) {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+        } else if (page != null && !isActive) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => page),
+          );
         }
       },
       child: Text(
@@ -204,7 +207,7 @@ class MobileMenuButton extends StatelessWidget {
             _bottomSheetItem(context, "Category", const CategoryListPage()),
             _bottomSheetItem(context, "Items", const ItemListPage()),
             _bottomSheetItem(context, "Generate Qr", const GenerateQr()),
-            _bottomSheetItem(context, "Contact", const ContactUsPage()),
+            _bottomSheetItem(context, "Contact Us", const ContactUsPage()),
             _bottomSheetItem(context, "Help", null, url: helpVideoUrl),
             const SizedBox(height: 12),
           ],
@@ -236,8 +239,11 @@ class MobileMenuButton extends StatelessWidget {
           if (await canLaunchUrl(uri)) {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
           }
-        } else if (page != null) {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+        } else if (page != null && !isActive) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => page),
+          );
         }
       },
     );
@@ -278,12 +284,16 @@ class SearchField extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide.none,
           ),
-          suffixIcon: controller.text.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.whiteColor),
-                  onPressed: onClose,
-                )
-              : null,
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) {
+              if (value.text.isEmpty) return const SizedBox.shrink();
+              return IconButton(
+                icon: const Icon(Icons.close, color: AppColors.whiteColor),
+                onPressed: onClose,
+              );
+            },
+          ),
         ),
       ),
     );
