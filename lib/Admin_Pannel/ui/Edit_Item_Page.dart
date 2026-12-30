@@ -487,6 +487,7 @@ class _EditItemPageState extends State<EditItemPage> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
+      alignLabelWithHint: true,
       labelStyle: const TextStyle(color: AppColors.LightGreyColor),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       focusedBorder: OutlineInputBorder(

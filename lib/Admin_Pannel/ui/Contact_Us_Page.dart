@@ -190,6 +190,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
                             style: const TextStyle(color: AppColors.whiteColor),
                             decoration: InputDecoration(
                               labelText: "Message",
+                              alignLabelWithHint: true,
                               labelStyle: const TextStyle(
                                 color: AppColors.LightGreyColor,
                               ),

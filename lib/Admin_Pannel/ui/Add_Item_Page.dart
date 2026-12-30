@@ -469,6 +469,7 @@ class _AddItemPageState extends State<AddItemPage> {
 
   InputDecoration _inputDecoration(String label) => InputDecoration(
     labelText: label,
+    alignLabelWithHint: true,
     labelStyle: const TextStyle(color: AppColors.LightGreyColor),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     focusedBorder: OutlineInputBorder(
