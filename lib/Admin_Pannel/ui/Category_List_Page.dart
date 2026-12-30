@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:flutter/material.dart';
 import 'package:menu_scan_web/Admin_Pannel/ui/Add_Category_Page.dart';
 import 'package:menu_scan_web/Admin_Pannel/ui/Edit_Category_Page.dart';
@@ -229,23 +229,18 @@ class _CategoryListPageState extends State<CategoryListPage> {
 
                                                 for (var itemDoc
                                                     in itemsSnapshot.docs) {
-                                                  final imagePath =
-                                                      itemDoc['imageUrl'];
+                                                  final itemData =
+                                                      itemDoc.data();
+                                                  final imageFileId =
+                                                      itemData['imageFileId']
+                                                          ?.toString();
 
                                                   await itemDoc.reference
                                                       .delete();
 
-                                                  if (imagePath != null &&
-                                                      imagePath.isNotEmpty) {
-                                                    try {
-                                                      final storageRef =
-                                                          FirebaseStorage.instanceFor(
-                                                            bucket:
-                                                                'gs://menu-scan-web.firebasestorage.app',
-                                                          ).ref(imagePath);
-                                                      await storageRef.delete();
-                                                    } catch (_) {}
-                                                  }
+                                                  await ImageKitService.deleteImage(
+                                                    fileId: imageFileId,
+                                                  );
                                                 }
 
                                                 await _firestore

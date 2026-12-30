@@ -1,4 +1,4 @@
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:menu_scan_web/Admin_Pannel/widgets/common_header.dart';
@@ -308,21 +308,7 @@ class _ItemCardState extends State<ItemCard> {
 
   Future<String?> _loadImageUrl() async {
     final String? path = widget.item['imageUrl'];
-    if (path == null || path.isEmpty) return null;
-
-    try {
-      final storage = FirebaseStorage.instanceFor(
-        bucket: 'gs://menu-scan-web.firebasestorage.app',
-      );
-
-      final url = await storage.ref(path).getDownloadURL();
-
-      debugPrint("✅ Image loaded: $url");
-      return url;
-    } catch (e) {
-      debugPrint("❌ Image load failed ($path): $e");
-      return null;
-    }
+    return ImageKitService.resolveImageUrl(path);
   }
 
   @override

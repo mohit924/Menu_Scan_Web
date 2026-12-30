@@ -1,4 +1,4 @@
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:flutter/material.dart';
 import 'package:menu_scan_web/Custom/App_colors.dart';
 
@@ -34,16 +34,7 @@ class _MenuBottomSheetState extends State<MenuBottomSheet> {
     final height = MediaQuery.of(context).size.height;
 
     Future<String?> _getImageUrl(String path) async {
-      if (path.isEmpty) return null;
-      try {
-        final storage = FirebaseStorage.instanceFor(
-          bucket: 'gs://menu-scan-web.firebasestorage.app',
-        );
-        return await storage.ref(path).getDownloadURL();
-      } catch (e) {
-        debugPrint("Image load failed: $e");
-        return null;
-      }
+      return ImageKitService.resolveImageUrl(path, width: 800);
     }
 
     return Container(

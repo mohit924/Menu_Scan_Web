@@ -6,8 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:menu_scan_web/Admin_Pannel/widgets/common_header.dart';
 import 'package:menu_scan_web/Custom/App_colors.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:image/image.dart' as img;
+import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:menu_scan_web/Custom/app_loader.dart';
 import 'package:menu_scan_web/Custom/app_snackbar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,7 +26,6 @@ class _AddItemPageState extends State<AddItemPage> {
   final TextEditingController _descriptionController = TextEditingController();
 
   Uint8List? _imageBytes;
-  Uint8List? _compressedBytes;
   final ImagePicker _picker = ImagePicker();
 
   bool _isVeg = true;
@@ -95,25 +93,17 @@ class _AddItemPageState extends State<AddItemPage> {
     }
   }
 
-  Uint8List compressImage(
-    Uint8List bytes, {
-    int maxWidth = 800,
-    int quality = 85,
-  }) {
-    final image = img.decodeImage(bytes)!;
-    final resized = img.copyResize(image, width: maxWidth);
-    return Uint8List.fromList(img.encodeJpg(resized, quality: quality));
-  }
-
   Future<void> _pickImage() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    final XFile? image = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1000,
+      imageQuality: 85,
+    );
     if (image != null) {
       final bytes = await image.readAsBytes();
       setState(() {
         _imageBytes = bytes;
       });
-      // Don't compress here
-      _compressedBytes = null;
     }
   }
 
@@ -147,9 +137,6 @@ class _AddItemPageState extends State<AddItemPage> {
     ); // allow UI to update
 
     try {
-      // Compress image
-      final compressedBytes = compressImage(_imageBytes!);
-
       // Generate new item ID
       int newItemID = 1;
       await _firestore.runTransaction((transaction) async {
@@ -166,14 +153,10 @@ class _AddItemPageState extends State<AddItemPage> {
         }
       });
 
-      // Upload image
-      final storageRef = FirebaseStorage.instanceFor(
-        bucket: 'gs://menu-scan-web.firebasestorage.app',
-      ).ref().child('items/$newItemID.jpg');
-
-      await storageRef.putData(
-        compressedBytes,
-        SettableMetadata(contentType: 'image/jpeg'),
+      // Upload image to ImageKit
+      final uploadResult = await ImageKitService.uploadImage(
+        _imageBytes!,
+        fileName: '$newItemID.jpg',
       );
 
       // Save item details
@@ -188,7 +171,8 @@ class _AddItemPageState extends State<AddItemPage> {
         'hotelID': hotelID,
         'available': true,
         'createdAt': Timestamp.now(),
-        'imageUrl': 'items/$newItemID.jpg',
+        'imageUrl': uploadResult['url'],
+        'imageFileId': uploadResult['fileId'],
       });
 
       AppSnackBar.show(

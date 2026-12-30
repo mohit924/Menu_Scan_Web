@@ -1,5 +1,5 @@
 import 'dart:typed_data';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
@@ -72,20 +72,15 @@ class _EditItemPageState extends State<EditItemPage> {
   }
 
   Future<String?> _loadImageUrl(String? fileName) async {
-    if (fileName == null || fileName.isEmpty) return null;
-    try {
-      final url = await FirebaseStorage.instanceFor(
-        bucket: 'gs://menu-scan-web.firebasestorage.app',
-      ).ref(fileName).getDownloadURL();
-      return url;
-    } catch (e) {
-      debugPrint("Failed to load image: $e");
-      return null;
-    }
+    return ImageKitService.resolveImageUrl(fileName);
   }
 
   Future<void> _pickImage() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    final XFile? image = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1000,
+      imageQuality: 85,
+    );
     if (image != null) {
       final bytes = await image.readAsBytes();
       setState(() {
@@ -124,18 +119,19 @@ class _EditItemPageState extends State<EditItemPage> {
     setState(() => _isLoading = true);
     try {
       String? imagePath = widget.image;
+      String? imageFileId;
 
       // Upload new image if picked
       if (_imageBytes != null) {
-        final ref = FirebaseStorage.instanceFor(
-          bucket: 'gs://menu-scan-web.firebasestorage.app',
-        ).ref('items/${widget.itemDocId}.png');
-
-        await ref.putData(_imageBytes!);
-        imagePath = ref.fullPath;
+        final uploadResult = await ImageKitService.uploadImage(
+          _imageBytes!,
+          fileName: '${widget.itemDocId}.jpg',
+        );
+        imagePath = uploadResult['url'];
+        imageFileId = uploadResult['fileId'];
       }
 
-      await _firestore.collection('AddItem').doc(widget.itemDocId).update({
+      final updateData = <String, dynamic>{
         'itemName': _nameController.text.trim(),
         'price': _priceController.text.trim(),
         'description': _descriptionController.text.trim(),
@@ -144,7 +140,15 @@ class _EditItemPageState extends State<EditItemPage> {
         'type': _isVeg ? "Veg" : (_isNonVeg ? "Non-Veg" : "Unknown"),
         'available': true,
         'imageUrl': imagePath,
-      });
+      };
+      if (imageFileId != null && imageFileId.isNotEmpty) {
+        updateData['imageFileId'] = imageFileId;
+      }
+
+      await _firestore
+          .collection('AddItem')
+          .doc(widget.itemDocId)
+          .update(updateData);
 
       AppSnackBar.show(
         context,

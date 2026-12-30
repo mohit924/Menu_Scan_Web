@@ -1,4 +1,4 @@
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:menu_scan_web/Admin_Pannel/ui/Add_Item_Page.dart';
@@ -207,8 +207,8 @@ class _ItemListPageState extends State<ItemListPage> {
                                       ),
                                     );
                                   } else if (value == 'delete') {
-                                    final imagePath =
-                                        data['imageUrl']; // e.g., 'items/1.jpg'
+                                    final imageFileId =
+                                        data['imageFileId']?.toString();
 
                                     // Delete Firestore doc first
                                     await FirebaseFirestore.instance
@@ -216,25 +216,10 @@ class _ItemListPageState extends State<ItemListPage> {
                                         .doc(doc.id)
                                         .delete();
 
-                                    // Delete image from Firebase Storage
-                                    if (imagePath != null &&
-                                        imagePath.isNotEmpty) {
-                                      try {
-                                        final storageRef =
-                                            FirebaseStorage.instanceFor(
-                                              bucket:
-                                                  'gs://menu-scan-web.firebasestorage.app',
-                                            ).ref(imagePath);
-                                        await storageRef.delete();
-                                        debugPrint(
-                                          "✅ Deleted image: $imagePath",
-                                        );
-                                      } catch (e) {
-                                        debugPrint(
-                                          "❌ Failed to delete image: $e",
-                                        );
-                                      }
-                                    }
+                                    // Delete image from ImageKit
+                                    await ImageKitService.deleteImage(
+                                      fileId: imageFileId,
+                                    );
                                   }
                                 },
                               ),

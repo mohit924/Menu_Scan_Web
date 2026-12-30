@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:menu_scan_web/Custom/app_loader.dart';
@@ -221,20 +221,8 @@ class _MenuScreenState extends State<MenuScreen> {
 
     if (_imageUrlCache.containsKey(path)) return;
 
-    // mark as loading
-    _imageUrlCache[path] = null;
-
-    try {
-      final storage = FirebaseStorage.instanceFor(
-        bucket: 'gs://menu-scan-web.firebasestorage.app',
-      );
-      final url = await storage.ref(path).getDownloadURL();
-
-      _imageUrlCache[path] = url; // success
-    } catch (e) {
-      debugPrint("Image load failed: $e");
-      _imageUrlCache[path] = '__error__'; // failure
-    }
+    final resolved = ImageKitService.resolveImageUrl(path);
+    _imageUrlCache[path] = resolved ?? '__error__';
 
     if (mounted) setState(() {});
   }
