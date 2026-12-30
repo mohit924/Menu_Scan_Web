@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:menu_scan_web/Admin_Pannel/widgets/common_header.dart';
+import 'package:menu_scan_web/Admin_Pannel/widgets/category_dropdown.dart';
 import 'package:menu_scan_web/Custom/App_colors.dart';
 import 'package:menu_scan_web/services/imagekit_service.dart';
 import 'package:menu_scan_web/Custom/app_loader.dart';
@@ -245,66 +246,17 @@ class _AddItemPageState extends State<AddItemPage> {
                           const SizedBox(height: 20),
 
                           // Category Dropdown
-                          DropdownButtonFormField<int>(
-                            isExpanded: true,
-                            menuMaxHeight: 300,
-                            borderRadius: BorderRadius.circular(12),
-                            dropdownColor: AppColors.primaryBackground,
-                            icon: const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: AppColors.OrangeColor,
-                              size: 26,
-                            ),
-                            value: categories.any(
-                                    (c) => c['categoryID'] == selectedCategoryID)
-                                ? selectedCategoryID
-                                : null,
-                            hint: Text(
-                              categories.isEmpty
-                                  ? "No categories — add one first"
-                                  : "Choose a category",
-                              style: const TextStyle(
-                                color: AppColors.LightGreyColor,
-                              ),
-                            ),
-                            decoration: _inputDecoration("Select Category"),
-                            items: categories.map((cat) {
-                              return DropdownMenuItem<int>(
-                                value: cat['categoryID'],
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.restaurant_menu_rounded,
-                                      size: 18,
-                                      color: AppColors.OrangeColor,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        cat['categoryName'],
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: AppColors.whiteColor,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: categories.isEmpty
-                                ? null
-                                : (val) {
-                                    final selected = categories.firstWhere(
-                                      (c) => c['categoryID'] == val,
-                                    );
-                                    setState(() {
-                                      selectedCategoryID = val;
-                                      selectedCategoryName =
-                                          selected['categoryName'];
-                                    });
-                                  },
+                          CategoryDropdownField(
+                            categories: categories,
+                            selectedCategoryID: selectedCategoryID,
+                            selectedCategoryName: selectedCategoryName,
+                            onSelected: (selected) {
+                              setState(() {
+                                selectedCategoryID = selected['categoryID'];
+                                selectedCategoryName =
+                                    selected['categoryName'];
+                              });
+                            },
                           ),
 
                           const SizedBox(height: 16),
