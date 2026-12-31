@@ -6,6 +6,7 @@ import 'package:menu_scan_web/Custom/App_colors.dart';
 import 'package:menu_scan_web/Custom/app_loader.dart';
 import 'dart:math';
 import 'package:menu_scan_web/Custom/app_snackbar.dart';
+import 'package:menu_scan_web/services/subscription_service.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({Key? key}) : super(key: key);
@@ -96,6 +97,7 @@ class _SignUpPageState extends State<SignUpPage> {
         'recoveryPin': recoveryPin,
         'hotelID': hotelID,
         'date': createdAt,
+        ...SubscriptionService.initialFreePlanFields(),
       });
 
       AppSnackBar.show(

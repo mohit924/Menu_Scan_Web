@@ -6,6 +6,7 @@ import 'package:menu_scan_web/Admin_Pannel/ui/sign_up.dart';
 import 'package:menu_scan_web/Custom/App_colors.dart';
 import 'package:menu_scan_web/Custom/app_loader.dart';
 import 'package:menu_scan_web/Custom/app_snackbar.dart';
+import 'package:menu_scan_web/services/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
@@ -45,7 +46,26 @@ class _LoginPageState extends State<LoginPage> {
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        final hotelID = querySnapshot.docs.first['hotelID'] ?? '';
+        final doc = querySnapshot.docs.first;
+        final data = doc.data();
+
+        if (!SubscriptionService.canAccessAdmin(data)) {
+          AppSnackBar.show(
+            context,
+            message: "Account inactive or plan expired. Please contact support.",
+            type: SnackType.error,
+          );
+          return;
+        }
+
+        // Backfill subscription fields for older accounts
+        if (!data.containsKey('planType')) {
+          await doc.reference.update(
+            SubscriptionService.initialFreePlanFields(),
+          );
+        }
+
+        final hotelID = data['hotelID'] ?? '';
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('hotelID', hotelID);

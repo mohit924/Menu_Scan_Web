@@ -24,6 +24,8 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
 
   String? hotelID;
   String? docId;
+  String _planType = 'free';
+  String _subscriptionStatus = 'active';
   bool _obscurePassword = true;
   bool _isLoading = false; // loader flag
 
@@ -68,8 +70,10 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
       _hotelNameController.text = doc['hotelName'];
       _mobileController.text = doc['phone'];
       _passwordController.text = doc['password'];
-      _recoveryPinController.text =
-          (doc.data() as Map<String, dynamic>)['recoveryPin']?.toString() ?? '';
+      final data = doc.data() as Map<String, dynamic>;
+      _recoveryPinController.text = data['recoveryPin']?.toString() ?? '';
+      _planType = data['planType']?.toString() ?? 'free';
+      _subscriptionStatus = data['subscriptionStatus']?.toString() ?? 'active';
 
       setState(() {});
     } else {
@@ -194,7 +198,52 @@ class _UpdateProfilePageState extends State<UpdateProfilePage> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 12),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryBackground,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppColors.OrangeColor.withOpacity(0.4),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Hotel ID: ${hotelID ?? '-'}",
+                                  style: const TextStyle(
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.OrangeColor.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    "${_planType.toUpperCase()} (${_subscriptionStatus.toUpperCase()})",
+                                    style: const TextStyle(
+                                      color: AppColors.OrangeColor,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 20),
                           _inputField(_hotelNameController, "Hotel Name"),
                           const SizedBox(height: 16),
                           _inputField(
