@@ -68,8 +68,11 @@ class _GenerateQrState extends State<GenerateQr> {
         }
 
         final tableId = nextId;
-        final url =
-            "https://mohit924.github.io/Menu_Scan_Web/?hotelID=$hotelID&tableID=$tableId";
+        final baseOrigin =
+            (kIsWeb && !Uri.base.host.contains('localhost') && Uri.base.host != '127.0.0.1')
+                ? Uri.base.origin
+                : 'https://menu-scan-web-51h.pages.dev';
+        final url = "$baseOrigin/?hotelID=$hotelID&tableID=$tableId";
 
         final newDoc = qrCollection.doc();
         transaction.set(newDoc, {
